@@ -44,3 +44,7 @@
 2026-12-23 12:41:10  INFO     event=MESSAGE_SENT  user=manohar  session=07433ede…  chars=39
 2026-12-23 12:49:36  INFO     event=LOGOUT  user=manohar  ip=127.0.0.1
 2026-12-23 12:49:38  INFO     event=LOGIN_SUCCESS  user=manohar  ip=127.0.0.1  remember=no
+2026-12-23 13:12:15  INFO     event=SESSION_CREATED  user=manohar  session=651ebdef…
+2026-12-23 13:12:15  INFO     event=MESSAGE_SENT  user=manohar  session=651ebdef…  chars=55
+2026-12-23 13:13:07  INFO     event=MESSAGE_SENT  user=manohar  session=651ebdef…  chars=84
+2026-12-23 13:14:16  INFO     event=MESSAGE_SENT  user=manohar  session=651ebdef…  chars=78
