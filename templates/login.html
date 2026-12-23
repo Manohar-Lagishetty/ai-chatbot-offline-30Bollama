@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — My AI Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+
+<div class="auth-card">
+  <div class="auth-logo">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+  </div>
+
+  {% if register_allowed %}
+  <!-- First-run: no users exist yet, nudge them to sign up first -->
+  <div class="auth-first-run">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    No accounts yet — create one to get started.
+  </div>
+  {% endif %}
+
+  <h1 class="auth-title">{% if register_allowed %}Welcome{% else %}Welcome back{% endif %}</h1>
+  <p class="auth-sub">Sign in to your AI Chatbot</p>
+
+  {% if error %}
+  <div class="auth-error">{{ error }}</div>
+  {% endif %}
+
+  {% with messages = get_flashed_messages() %}
+  {% if messages %}
+  <div class="auth-info">{{ messages[0] }}</div>
+  {% endif %}
+  {% endwith %}
+
+  <form method="post" class="auth-form">
+    <div class="field-group">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text"
+             placeholder="Enter your username" required autofocus>
+    </div>
+    <div class="field-group">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password"
+             placeholder="Enter your password" required>
+    </div>
+    <label class="remember-label">
+      <input type="checkbox" name="remember">
+      <span>Remember me for 30 days</span>
+    </label>
+    <button type="submit" class="auth-btn">Sign In</button>
+  </form>
+
+  {% if register_allowed %}
+  <div class="auth-divider"><span>or</span></div>
+  <a href="{{ url_for('register') }}" class="auth-btn-outline">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <line x1="19" y1="8" x2="19" y2="14"/>
+      <line x1="22" y1="11" x2="16" y2="11"/>
+    </svg>
+    Create your account
+  </a>
+  {% endif %}
+</div>
+
+</body>
+</html>

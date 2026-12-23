@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My AI Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div class="app" id="app">
+
+  <!-- ══ LEFT SIDEBAR ══════════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Chats</span>
+      </div>
+      <button id="new-session-btn" class="btn-new" title="New chat (Ctrl+Shift+N)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New
+      </button>
+    </div>
+
+    <div class="bulk-bar" id="bulk-bar">
+      <label class="cb-label">
+        <input type="checkbox" id="select-all"><span>Select all</span>
+      </label>
+      <button id="delete-selected-btn" class="btn-bulk-delete">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Delete
+      </button>
+    </div>
+
+    <ul id="session-list" class="session-list"></ul>
+
+    <!-- Bottom bar: user info + global settings + collapse -->
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <span class="user-avatar">{{ username[0]|upper }}</span>
+        <span class="user-name">{{ username }}</span>
+        {% if is_admin %}
+        <a href="{{ url_for('admin_users') }}" class="user-action-btn" title="Manage users">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </a>
+        <a href="{{ url_for('admin_logs') }}" class="user-action-btn" title="View logs">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </a>
+        <a href="{{ url_for('admin_analytics') }}" class="user-action-btn" title="User analytics">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}" class="user-action-btn" title="Sign out">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </a>
+      </div>
+      <button class="sidebar-settings-btn" id="global-settings-btn" title="Global settings (all sessions)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Global Settings</span>
+        <span class="global-badge" id="global-badge" style="display:none"></span>
+      </button>
+      <button class="sidebar-collapse-btn" id="sidebar-toggle" title="Collapse sidebar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══ CHAT PANEL ════════════════════════════════════════════════════════ -->
+  <div class="chat-panel" id="chat-panel">
+
+    <header class="chat-header">
+      <button class="icon-btn" id="sidebar-open" style="display:none" title="Open sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="chat-title" id="chat-title">My AI Chatbot</span>
+      <div class="header-right">
+        <span id="session-status" class="session-status"></span>
+        <button class="icon-btn ctx-toggle-btn" id="ctx-toggle-btn" title="Session context">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="ctx-badge" id="ctx-badge" style="display:none">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="chat-box" class="chat-box">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.3"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <p class="empty-title">Start a conversation</p>
+        <p class="empty-sub">Ask anything, or upload documents for context.</p>
+        <div class="suggestions">
+          <button class="suggestion-chip">💡 Explain quantum computing simply</button>
+          <button class="suggestion-chip">✍️ Write a haiku about coding</button>
+          <button class="suggestion-chip">🐍 Show a Python quicksort</button>
+          <button class="suggestion-chip">🌍 Fun fact about space</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="typing-indicator" id="typing-indicator">
+      <span></span><span></span><span></span>
+      <small>AI is thinking…</small>
+    </div>
+
+    <!-- Active context pills -->
+    <div class="context-pills" id="context-pills"></div>
+
+    <div class="input-bar">
+      <button class="icon-btn attach-btn" id="attach-btn" title="Upload to this session">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+      </button>
+      <input type="file" id="file-input" accept=".pdf,.txt,.md,.docx,.doc,.csv" style="display:none" multiple>
+      <textarea id="user-input" class="user-input" rows="1"
+                placeholder="Message… (Enter to send, Shift+Enter for newline)"></textarea>
+      <button type="button" id="send-btn" class="send-btn" title="Send (Enter)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+    <p class="input-hint">Ctrl+Shift+N — new chat &nbsp;·&nbsp; Shift+Enter — newline &nbsp;·&nbsp; Esc — clear</p>
+  </div>
+
+  <!-- ══ RIGHT CONTEXT PANEL ═══════════════════════════════════════════════ -->
+  <aside class="ctx-panel" id="ctx-panel">
+
+    <!-- Scope switcher -->
+    <div class="scope-bar">
+      <button class="scope-btn active" id="scope-session" data-scope="session">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        This Chat
+      </button>
+      <button class="scope-btn" id="scope-global" data-scope="global">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Global
+      </button>
+      <button class="icon-btn ctx-close-btn" id="ctx-close" title="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- scope label -->
+    <div class="scope-label" id="scope-label">
+      <span id="scope-label-text">Context for this chat session only</span>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="ctx-tabs-bar">
+      <button class="ctx-tab active" data-tab="docs">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Documents
+      </button>
+      <button class="ctx-tab" data-tab="instr">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/></svg>
+        Instructions
+      </button>
+    </div>
+
+    <!-- Documents tab -->
+    <div class="ctx-body" id="tab-docs">
+      <div class="drop-zone" id="drop-zone">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p class="drop-text">Drop files here</p>
+        <p class="drop-sub">PDF, DOCX, TXT, MD, CSV · max 20 MB</p>
+        <button class="btn-upload" id="btn-upload-trigger">Browse files</button>
+      </div>
+      <ul class="doc-list" id="doc-list"></ul>
+    </div>
+
+    <!-- Instructions tab -->
+    <div class="ctx-body" id="tab-instr" style="display:none">
+      <p class="instr-hint" id="instr-hint-text">
+        These instructions are added to the system prompt for every message in <strong>this session</strong>.
+      </p>
+      <textarea id="instructions-input" class="instructions-input"
+                placeholder="e.g. You are a senior Python developer. Reply concisely with code examples."></textarea>
+      <div class="instr-footer">
+        <span id="instr-char-count" class="char-count">0 / 4000</span>
+        <button class="btn-save-instr" id="btn-save-instr">Save</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ══ CONFIRM MODAL ═════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="modal-backdrop"></div>
+<div class="modal" id="confirm-modal">
+  <p id="modal-msg" class="modal-msg"></p>
+  <div class="modal-actions">
+    <button id="modal-cancel"  class="btn-modal-cancel">Cancel</button>
+    <button id="modal-confirm" class="btn-modal-confirm">Delete</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════════════════
+let currentSessionId = null;
+let messages          = [];
+let isStreaming        = false;
+
+// per-session context (loaded when a session is opened)
+let sessionDocs  = [];
+let sessionInstr = "";
+
+// global context (loaded once at boot)
+let globalDocs  = [];
+let globalInstr = "";
+
+// which scope the right panel is currently showing
+let activeScope = "session";   // "session" | "global"
+
+// ════════════════════════════════════════════════════════════════════════════
+// DOM REFS
+// ════════════════════════════════════════════════════════════════════════════
+const sidebar           = document.getElementById("sidebar");
+const sidebarToggle     = document.getElementById("sidebar-toggle");
+const sidebarOpen       = document.getElementById("sidebar-open");
+const newSessionBtn     = document.getElementById("new-session-btn");
+const sessionList       = document.getElementById("session-list");
+const bulkBar           = document.getElementById("bulk-bar");
+const selectAllCb       = document.getElementById("select-all");
+const deleteSelectedBtn = document.getElementById("delete-selected-btn");
+const globalSettingsBtn = document.getElementById("global-settings-btn");
+const globalBadge       = document.getElementById("global-badge");
+
+const chatBox           = document.getElementById("chat-box");
+const emptyState        = document.getElementById("empty-state");
+const typingIndicator   = document.getElementById("typing-indicator");
+const contextPills      = document.getElementById("context-pills");
+const userInput         = document.getElementById("user-input");
+const sendBtn           = document.getElementById("send-btn");
+const chatTitle         = document.getElementById("chat-title");
+const sessionStatus     = document.getElementById("session-status");
+
+const ctxToggleBtn      = document.getElementById("ctx-toggle-btn");
+const ctxPanel          = document.getElementById("ctx-panel");
+const ctxClose          = document.getElementById("ctx-close");
+const ctxBadge          = document.getElementById("ctx-badge");
+
+const scopeSessionBtn   = document.getElementById("scope-session");
+const scopeGlobalBtn    = document.getElementById("scope-global");
+const scopeLabelText    = document.getElementById("scope-label-text");
+
+const dropZone          = document.getElementById("drop-zone");
+const docList           = document.getElementById("doc-list");
+const fileInput         = document.getElementById("file-input");
+const btnUploadTrigger  = document.getElementById("btn-upload-trigger");
+const attachBtn         = document.getElementById("attach-btn");
+const instructionsInput = document.getElementById("instructions-input");
+const instrCharCount    = document.getElementById("instr-char-count");
+const btnSaveInstr      = document.getElementById("btn-save-instr");
+const instrHintText     = document.getElementById("instr-hint-text");
+
+// ════════════════════════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════════════════════════
+function toast(msg, type = "info") {
+  const t = document.createElement("div");
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  document.getElementById("toast-container").appendChild(t);
+  requestAnimationFrame(() => t.classList.add("show"));
+  setTimeout(() => {
+    t.classList.remove("show");
+    t.addEventListener("transitionend", () => t.remove(), { once: true });
+  }, 2800);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// CONFIRM DIALOG
+// ════════════════════════════════════════════════════════════════════════════
+function confirmDialog(msg) {
+  return new Promise(resolve => {
+    document.getElementById("modal-msg").textContent = msg;
+    const backdrop = document.getElementById("modal-backdrop");
+    const modal    = document.getElementById("confirm-modal");
+    backdrop.classList.add("show"); modal.classList.add("show");
+    function cleanup(r) {
+      backdrop.classList.remove("show"); modal.classList.remove("show");
+      document.getElementById("modal-confirm").removeEventListener("click", onY);
+      document.getElementById("modal-cancel").removeEventListener("click", onN);
+      resolve(r);
+    }
+    const onY = () => cleanup(true), onN = () => cleanup(false);
+    document.getElementById("modal-confirm").addEventListener("click", onY);
+    document.getElementById("modal-cancel").addEventListener("click", onN);
+    backdrop.onclick = onN;
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// SIDEBAR COLLAPSE
+// ════════════════════════════════════════════════════════════════════════════
+sidebarToggle.addEventListener("click", () => {
+  sidebar.classList.add("collapsed");
+  sidebarOpen.style.display = "flex";
+});
+sidebarOpen.addEventListener("click", () => {
+  sidebar.classList.remove("collapsed");
+  sidebarOpen.style.display = "none";
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// CONTEXT PANEL — open / close / scope / tabs
+// ════════════════════════════════════════════════════════════════════════════
+function openCtxPanel(scope, tab) {
+  ctxPanel.classList.add("open");
+  if (scope) setScope(scope);
+  if (tab)   switchTab(tab);
+}
+function closeCtxPanel() { ctxPanel.classList.remove("open"); }
+
+ctxToggleBtn.addEventListener("click", () =>
+  ctxPanel.classList.contains("open") ? closeCtxPanel() : openCtxPanel("session"));
+ctxClose.addEventListener("click", closeCtxPanel);
+attachBtn.addEventListener("click", () => {
+  if (!currentSessionId) { toast("Start or select a chat first", "info"); return; }
+  openCtxPanel("session", "docs");
+});
+globalSettingsBtn.addEventListener("click", () => openCtxPanel("global", "docs"));
+
+// scope switcher
+scopeSessionBtn.addEventListener("click", () => setScope("session"));
+scopeGlobalBtn.addEventListener("click",  () => setScope("global"));
+
+function setScope(scope) {
+  activeScope = scope;
+  scopeSessionBtn.classList.toggle("active", scope === "session");
+  scopeGlobalBtn.classList.toggle("active",  scope === "global");
+
+  if (scope === "global") {
+    scopeLabelText.innerHTML = `Applies to <strong>every</strong> session — global default context`;
+    instrHintText.innerHTML  = `These instructions are added to <strong>every</strong> session's system prompt, before any session-specific instructions.`;
+    ctxPanel.classList.add("scope-global");
+    instructionsInput.value = globalInstr;
+    instrCharCount.textContent = `${globalInstr.length} / 4000`;
+    renderDocList(globalDocs);
+  } else {
+    scopeLabelText.innerHTML = `Applies to <strong>this chat session</strong> only`;
+    instrHintText.innerHTML  = `These instructions are added to the system prompt for every message in <strong>this session</strong>.`;
+    ctxPanel.classList.remove("scope-global");
+    instructionsInput.value = sessionInstr;
+    instrCharCount.textContent = `${sessionInstr.length} / 4000`;
+    renderDocList(sessionDocs);
+  }
+}
+
+// tab switcher
+document.querySelectorAll(".ctx-tab").forEach(btn =>
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+function switchTab(tab) {
+  document.querySelectorAll(".ctx-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("tab-docs").style.display  = tab === "docs"  ? "" : "none";
+  document.getElementById("tab-instr").style.display = tab === "instr" ? "" : "none";
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// BADGES & PILLS
+// ════════════════════════════════════════════════════════════════════════════
+function updateSessionBadge() {
+  const count = sessionDocs.length + (sessionInstr.trim() ? 1 : 0);
+  ctxBadge.textContent   = count;
+  ctxBadge.style.display = count > 0 ? "flex" : "none";
+  renderContextPills();
+}
+
+function updateGlobalBadge() {
+  const count = globalDocs.length + (globalInstr.trim() ? 1 : 0);
+  globalBadge.textContent   = count;
+  globalBadge.style.display = count > 0 ? "inline-flex" : "none";
+}
+
+function renderContextPills() {
+  contextPills.innerHTML = "";
+
+  // Global pills (purple)
+  globalDocs.forEach(d => {
+    const pill = makePill(d.name, "ctx-pill-global",
+      `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>`,
+      null, "Global");
+    contextPills.appendChild(pill);
+  });
+  if (globalInstr.trim()) {
+    const pill = makePill("Global instructions", "ctx-pill-global",
+      `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>`,
+      () => openCtxPanel("global", "instr"), "Edit");
+    contextPills.appendChild(pill);
+  }
+
+  // Session pills (blue)
+  sessionDocs.forEach(d => {
+    const pill = makePill(d.name, "ctx-pill",
+      `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+      () => removeDoc(d.id, "session"), "×");
+    contextPills.appendChild(pill);
+  });
+  if (sessionInstr.trim()) {
+    const pill = makePill("Session instructions", "ctx-pill ctx-pill-instr",
+      `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/></svg>`,
+      () => openCtxPanel("session", "instr"), "✎");
+    contextPills.appendChild(pill);
+  }
+}
+
+function makePill(text, cls, iconSvg, action, actionLabel) {
+  const pill = document.createElement("span");
+  pill.className = cls;
+  pill.innerHTML = `${iconSvg}<span class="pill-text">${escHtml(text)}</span>`;
+  if (action) {
+    const btn = document.createElement("button");
+    btn.className = "pill-remove";
+    btn.textContent = actionLabel;
+    btn.addEventListener("click", action);
+    pill.appendChild(btn);
+  }
+  return pill;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// DOCUMENT UPLOAD
+// ════════════════════════════════════════════════════════════════════════════
+btnUploadTrigger.addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", () => handleFiles(fileInput.files));
+
+dropZone.addEventListener("dragover",  e => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+dropZone.addEventListener("drop", e => {
+  e.preventDefault(); dropZone.classList.remove("drag-over");
+  handleFiles(e.dataTransfer.files);
+});
+
+async function handleFiles(fileList) {
+  if (activeScope === "session" && !currentSessionId) await createNewSession();
+  for (const f of fileList) await uploadFile(f);
+}
+
+async function uploadFile(file) {
+  if (file.size > 20 * 1024 * 1024) { toast(`${file.name} is over 20 MB`, "error"); return; }
+
+  const tempId = "tmp-" + Date.now();
+  addDocRow({ id: tempId, name: file.name, size: file.size, chars: null, uploading: true });
+
+  const fd = new FormData();
+  fd.append("file", file);
+
+  const url = activeScope === "global"
+    ? "/config/documents"
+    : `/sessions/${currentSessionId}/documents`;
+
+  try {
+    const res = await fetch(url, { method: "POST", body: fd });
+    if (!res.ok) throw new Error(await res.text());
+    const doc = await res.json();
+
+    if (activeScope === "global") {
+      globalDocs.push(doc);
+      updateGlobalBadge();
+    } else {
+      sessionDocs.push(doc);
+      updateSessionBadge();
+    }
+    removeDocRow(tempId);
+    addDocRow(doc);
+    toast(`"${doc.name}" added`, "success");
+  } catch (err) {
+    removeDocRow(tempId); toast(`Upload failed: ${err.message}`, "error");
+  }
+}
+
+function renderDocList(docs) {
+  docList.innerHTML = "";
+  (docs || []).forEach(d => addDocRow(d));
+}
+
+function addDocRow(doc) {
+  const li    = document.createElement("li");
+  li.className = "doc-row"; li.dataset.id = doc.id;
+  const ext   = doc.name.split(".").pop().toUpperCase();
+  const size  = formatBytes(doc.size);
+  const chars = doc.chars !== null ? `${(doc.chars / 1000).toFixed(1)}k chars` : "";
+  li.innerHTML = `
+    <span class="doc-ext-badge">${ext}</span>
+    <div class="doc-info">
+      <span class="doc-name" title="${escHtml(doc.name)}">${escHtml(doc.name)}</span>
+      <span class="doc-meta">${size}${chars ? " · " + chars : ""}</span>
+    </div>
+    ${doc.uploading
+      ? `<span class="doc-spinner"></span>`
+      : `<button class="doc-remove" title="Remove">
+           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+         </button>`}`;
+  if (!doc.uploading) {
+    li.querySelector(".doc-remove").addEventListener("click", () => removeDoc(doc.id, activeScope));
+  }
+  docList.appendChild(li);
+}
+
+function removeDocRow(id) {
+  const el = docList.querySelector(`[data-id="${id}"]`);
+  if (el) el.remove();
+}
+
+async function removeDoc(docId, scope) {
+  const url = scope === "global"
+    ? `/config/documents/${docId}`
+    : `/sessions/${currentSessionId}/documents/${docId}`;
+  await fetch(url, { method: "DELETE" });
+  if (scope === "global") {
+    globalDocs = globalDocs.filter(d => d.id !== docId);
+    updateGlobalBadge();
+    if (activeScope === "global") renderDocList(globalDocs);
+  } else {
+    sessionDocs = sessionDocs.filter(d => d.id !== docId);
+    updateSessionBadge();
+    if (activeScope === "session") renderDocList(sessionDocs);
+  }
+  removeDocRow(docId);
+  toast("Document removed", "info");
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// INSTRUCTIONS
+// ════════════════════════════════════════════════════════════════════════════
+instructionsInput.addEventListener("input", () => {
+  const len = instructionsInput.value.length;
+  instrCharCount.textContent = `${len} / 4000`;
+});
+
+btnSaveInstr.addEventListener("click", saveInstructions);
+
+async function saveInstructions() {
+  const val = instructionsInput.value.slice(0, 4000);
+
+  if (activeScope === "global") {
+    await fetch("/config", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ instructions: val })
+    });
+    globalInstr = val;
+    updateGlobalBadge();
+    toast("Global instructions saved", "success");
+  } else {
+    if (!currentSessionId) { toast("Start a chat first", "info"); return; }
+    await fetch(`/sessions/${currentSessionId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ instructions: val })
+    });
+    sessionInstr = val;
+    updateSessionBadge();
+    toast("Session instructions saved", "success");
+  }
+
+  btnSaveInstr.textContent = "Saved ✓";
+  setTimeout(() => btnSaveInstr.textContent = "Save", 2000);
+  renderContextPills();
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// GLOBAL CONFIG — load on boot
+// ════════════════════════════════════════════════════════════════════════════
+async function loadGlobalConfig() {
+  const res  = await fetch("/config");
+  const data = await res.json();
+  globalDocs  = data.documents  || [];
+  globalInstr = data.instructions || "";
+  updateGlobalBadge();
+  renderContextPills();
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// SESSION LIST
+// ════════════════════════════════════════════════════════════════════════════
+async function loadSessionList() {
+  const res  = await fetch("/sessions");
+  renderSessionList(await res.json());
+}
+
+function renderSessionList(list) {
+  sessionList.innerHTML = "";
+  if (list.length === 0) {
+    bulkBar.classList.remove("visible");
+    const li = document.createElement("li");
+    li.className = "empty-hint";
+    li.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>No chats yet</span>`;
+    sessionList.appendChild(li);
+    return;
+  }
+  bulkBar.classList.add("visible");
+  list.forEach((s, i) => {
+    const li   = document.createElement("li");
+    li.dataset.id = s.id;
+    li.className  = "session-item" + (s.id === currentSessionId ? " active" : "");
+    li.style.animationDelay = `${i * 25}ms`;
+    li.classList.add("slide-in");
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.className = "session-cb";
+    cb.addEventListener("change", onCheckboxChange);
+
+    const icon = document.createElement("span");
+    icon.className = "session-icon";
+    icon.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
+
+    const label = document.createElement("span");
+    label.className = "session-label";
+    label.textContent = s.title || "New chat";
+    label.title = `${s.message_count} msg · ${s.created_at.slice(0,16).replace("T"," ")} UTC\nDbl-click to rename`;
+    label.addEventListener("click",  () => openSession(s.id));
+    label.addEventListener("dblclick", e => { e.stopPropagation(); startRename(li, s.id, label); });
+
+    const meta = document.createElement("span");
+    meta.className = "session-meta";
+    if (s.doc_count > 0)      meta.innerHTML += `<span class="s-badge" title="${s.doc_count} doc(s)">📎${s.doc_count}</span>`;
+    if (s.has_instructions)   meta.innerHTML += `<span class="s-badge" title="Has session instructions">✎</span>`;
+
+    const del = document.createElement("button");
+    del.className = "session-del"; del.title = "Delete";
+    del.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+    del.addEventListener("click", e => { e.stopPropagation(); deleteSingleSession(s.id, s.title); });
+
+    li.append(cb, icon, label, meta, del);
+    sessionList.appendChild(li);
+  });
+}
+
+function onCheckboxChange() {
+  const all = [...sessionList.querySelectorAll(".session-cb")];
+  const chk = all.filter(c => c.checked);
+  selectAllCb.checked       = all.length > 0 && chk.length === all.length;
+  selectAllCb.indeterminate = chk.length > 0 && chk.length < all.length;
+}
+selectAllCb.addEventListener("change", () => {
+  sessionList.querySelectorAll(".session-cb").forEach(cb => cb.checked = selectAllCb.checked);
+  onCheckboxChange();
+});
+
+function startRename(li, sid, labelEl) {
+  const inp = document.createElement("input");
+  inp.type = "text"; inp.value = labelEl.textContent; inp.className = "session-rename-input";
+  labelEl.replaceWith(inp); inp.focus(); inp.select();
+  async function commit() {
+    const v = inp.value.trim() || labelEl.textContent;
+    await fetch(`/sessions/${sid}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({title:v}) });
+    labelEl.textContent = v; inp.replaceWith(labelEl);
+    if (sid === currentSessionId) chatTitle.textContent = v;
+    toast("Renamed", "success");
+  }
+  inp.addEventListener("blur", commit);
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Enter")  { e.preventDefault(); inp.blur(); }
+    if (e.key === "Escape") { inp.value = labelEl.textContent; inp.blur(); }
+  });
+}
+
+async function openSession(sid) {
+  if (sid === currentSessionId) return;
+  const res = await fetch(`/sessions/${sid}`);
+  if (!res.ok) return;
+  const data = await res.json();
+  currentSessionId = sid;
+  messages         = data.messages  || [];
+  sessionDocs      = data.documents  || [];
+  sessionInstr     = data.instructions || "";
+
+  chatBox.innerHTML = ""; chatBox.appendChild(emptyState);
+  emptyState.style.display = messages.length ? "none" : "";
+  messages.forEach(m => appendMessage(m.role === "user" ? "You" : "Bot", m.content, false));
+  chatTitle.textContent     = data.title || "My AI Chatbot";
+  sessionStatus.textContent = `${messages.length} msg`;
+
+  sessionList.querySelectorAll(".session-item").forEach(li =>
+    li.classList.toggle("active", li.dataset.id === sid));
+
+  // sync right panel if it's showing session scope
+  if (activeScope === "session") {
+    instructionsInput.value    = sessionInstr;
+    instrCharCount.textContent = `${sessionInstr.length} / 4000`;
+    renderDocList(sessionDocs);
+  }
+  updateSessionBadge();
+  chatBox.scrollTop = chatBox.scrollHeight;
+  userInput.focus();
+}
+
+async function createNewSession() {
+  const res = await fetch("/sessions", { method: "POST" });
+  const { id } = await res.json();
+  currentSessionId = id;
+  messages = []; sessionDocs = []; sessionInstr = "";
+  chatBox.innerHTML = ""; chatBox.appendChild(emptyState); emptyState.style.display = "";
+  chatTitle.textContent = "My AI Chatbot"; sessionStatus.textContent = "";
+  if (activeScope === "session") { instructionsInput.value = ""; instrCharCount.textContent = "0 / 4000"; docList.innerHTML = ""; }
+  updateSessionBadge();
+  await loadSessionList();
+  toast("New chat started", "success");
+  userInput.focus();
+}
+
+async function deleteSingleSession(sid, title) {
+  if (!await confirmDialog(`Delete "${title || "this chat"}"?`)) return;
+  await fetch(`/sessions/${sid}`, { method: "DELETE" });
+  if (currentSessionId === sid) resetChat();
+  await loadSessionList();
+  toast("Chat deleted", "info");
+}
+
+deleteSelectedBtn.addEventListener("click", async () => {
+  const checked = [...sessionList.querySelectorAll(".session-cb:checked")];
+  if (!checked.length) return;
+  const ids = checked.map(cb => cb.closest(".session-item").dataset.id);
+  if (!await confirmDialog(`Delete ${ids.length} selected chat${ids.length > 1 ? "s" : ""}?`)) return;
+  await fetch("/sessions/bulk-delete", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ids}) });
+  if (ids.includes(currentSessionId)) resetChat();
+  selectAllCb.checked = selectAllCb.indeterminate = false;
+  await loadSessionList();
+  toast(`${ids.length} chat${ids.length > 1 ? "s" : ""} deleted`, "info");
+});
+
+function resetChat() {
+  currentSessionId = null; messages = []; sessionDocs = []; sessionInstr = "";
+  chatBox.innerHTML = ""; chatBox.appendChild(emptyState); emptyState.style.display = "";
+  chatTitle.textContent = "My AI Chatbot"; sessionStatus.textContent = "";
+  if (activeScope === "session") { instructionsInput.value = ""; docList.innerHTML = ""; }
+  updateSessionBadge();
+}
+
+newSessionBtn.addEventListener("click", createNewSession);
+
+// ════════════════════════════════════════════════════════════════════════════
+// MARKDOWN RENDERER
+// ════════════════════════════════════════════════════════════════════════════
+function renderMarkdown(text) {
+  let s = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  s = s.replace(/```(\w*)\n?([\s\S]*?)```/g, (_,l,c) => `<pre><code class="lang-${l||'text'}">${c.trimEnd()}</code></pre>`);
+  s = s.replace(/`([^`]+)`/g,         "<code>$1</code>");
+  s = s.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+  s = s.replace(/\*\*(.+?)\*\*/g,     "<strong>$1</strong>");
+  s = s.replace(/\*(.+?)\*/g,         "<em>$1</em>");
+  s = s.replace(/^### (.+)$/gm, "<h3>$1</h3>");
+  s = s.replace(/^## (.+)$/gm,  "<h2>$1</h2>");
+  s = s.replace(/^# (.+)$/gm,   "<h1>$1</h1>");
+  s = s.replace(/^[-*] (.+)$/gm,"<li>$1</li>");
+  s = s.replace(/(<li>[\s\S]+?<\/li>)/g,"<ul>$1</ul>");
+  s = s.replace(/\n/g,"<br>");
+  return s;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// MESSAGE RENDERING
+// ════════════════════════════════════════════════════════════════════════════
+function appendMessage(sender, content, animate = true) {
+  emptyState.style.display = "none";
+  const wrap   = document.createElement("div");
+  wrap.className = `msg-wrap ${sender === "You" ? "msg-user" : "msg-bot"}`;
+  if (animate) wrap.classList.add("msg-appear");
+
+  const bubble = document.createElement("div");
+  bubble.className = "msg-bubble";
+  if (sender === "You") bubble.textContent = content;
+  else bubble.innerHTML = renderMarkdown(content);
+
+  const copyBtn = document.createElement("button");
+  copyBtn.className = "copy-btn";
+  copyBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy`;
+  copyBtn.addEventListener("click", () => {
+    navigator.clipboard.writeText(content).then(() => {
+      copyBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+      setTimeout(() => { copyBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy`; }, 1800);
+    });
+  });
+  wrap.append(bubble, copyBtn);
+  chatBox.appendChild(wrap);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  return bubble;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// SEND MESSAGE
+// ════════════════════════════════════════════════════════════════════════════
+async function sendMessage() {
+  const text = userInput.value.trim();
+  if (!text || isStreaming) return;
+  if (!currentSessionId) await createNewSession();
+
+  appendMessage("You", text);
+  messages.push({ role: "user", content: text });
+  userInput.value = ""; autoResize();
+
+  isStreaming = true; sendBtn.disabled = true;
+  typingIndicator.classList.add("visible");
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages, session_id: currentSessionId })
+    });
+    if (!res.ok) throw new Error("Server error " + res.status);
+    typingIndicator.classList.remove("visible");
+
+    const botBubble = appendMessage("Bot", "");
+    const reader    = res.body.getReader();
+    const decoder   = new TextDecoder();
+    let reply = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      reply += decoder.decode(value, { stream: true });
+      botBubble.innerHTML = renderMarkdown(reply);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    messages.push({ role: "assistant", content: reply });
+    sessionStatus.textContent = `${messages.length} msg`;
+    await loadSessionList();
+  } catch (err) {
+    typingIndicator.classList.remove("visible");
+    messages.pop();
+    appendMessage("Error", err.message);
+    toast(err.message, "error");
+  } finally {
+    isStreaming = false; sendBtn.disabled = false; userInput.focus();
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// AUTO-RESIZE TEXTAREA
+// ════════════════════════════════════════════════════════════════════════════
+function autoResize() {
+  userInput.style.height = "auto";
+  userInput.style.height = Math.min(userInput.scrollHeight, 160) + "px";
+}
+userInput.addEventListener("input", autoResize);
+
+// ════════════════════════════════════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ════════════════════════════════════════════════════════════════════════════
+userInput.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  if (e.key === "Escape") { userInput.value = ""; autoResize(); }
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "N") { e.preventDefault(); createNewSession(); }
+});
+sendBtn.addEventListener("click", sendMessage);
+
+// ════════════════════════════════════════════════════════════════════════════
+// SUGGESTION CHIPS
+// ════════════════════════════════════════════════════════════════════════════
+document.querySelectorAll(".suggestion-chip").forEach(btn =>
+  btn.addEventListener("click", () => {
+    userInput.value = btn.textContent.replace(/^\S+\s/, "");
+    autoResize(); sendMessage();
+  }));
+
+// ════════════════════════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════════════════════════
+function formatBytes(b) {
+  if (b < 1024) return b + " B";
+  if (b < 1048576) return (b/1024).toFixed(1) + " KB";
+  return (b/1048576).toFixed(1) + " MB";
+}
+function escHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════════════════════════════════
+loadGlobalConfig();
+loadSessionList();
+userInput.focus();
+</script>
+</body>
+</html>

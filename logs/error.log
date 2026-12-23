@@ -1,0 +1,1 @@
+2026-12-23 11:52:55  ERROR    event=SERVER_ERROR  route=/chat  user=testuser  ip=127.0.0.1  error=RuntimeError: test

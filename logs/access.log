@@ -1,0 +1,46 @@
+2026-12-23 11:52:55  INFO     event=LOGIN_SUCCESS  user=testuser  ip=127.0.0.1  remember=no
+2026-12-23 11:54:21  INFO     event=LOGOUT  user=rahul  ip=127.0.0.1
+2026-12-23 11:54:31  INFO     event=LOGIN_SUCCESS  user=manohar  ip=127.0.0.1  remember=no
+2026-12-23 11:55:08  INFO     event=LOGOUT  user=manohar  ip=127.0.0.1
+2026-12-23 11:55:12  INFO     event=LOGIN_SUCCESS  user=rahul  ip=127.0.0.1  remember=no
+2026-12-23 11:55:24  INFO     event=SESSION_DELETED  user=rahul  session=ea2d356c…
+2026-12-23 11:55:36  INFO     event=SESSION_CREATED  user=rahul  session=1cc81b04…
+2026-12-23 11:55:37  INFO     event=MESSAGE_SENT  user=rahul  session=1cc81b04…  chars=16
+2026-12-23 11:56:03  INFO     event=MESSAGE_SENT  user=rahul  session=1cc81b04…  chars=30
+2026-12-23 11:56:26  INFO     event=SESSION_CREATED  user=rahul  session=81c0ee60…
+2026-12-23 11:56:38  INFO     event=MESSAGE_SENT  user=rahul  session=81c0ee60…  chars=23
+2026-12-23 11:57:04  INFO     event=SESSION_CREATED  user=rahul  session=5ceb7df5…
+2026-12-23 11:57:11  INFO     event=MESSAGE_SENT  user=rahul  session=5ceb7df5…  chars=20
+2026-12-23 11:57:32  INFO     event=MESSAGE_SENT  user=rahul  session=5ceb7df5…  chars=20
+2026-12-23 11:57:52  INFO     event=LOGOUT  user=rahul  ip=127.0.0.1
+2026-12-23 11:58:02  INFO     event=LOGIN_SUCCESS  user=manohar  ip=127.0.0.1  remember=no
+2026-12-23 12:16:40  INFO     event=LOGOUT  user=manohar  ip=127.0.0.1
+2026-12-23 12:16:47  INFO     event=LOGIN_SUCCESS  user=rahul  ip=127.0.0.1  remember=no
+2026-12-23 12:17:17  INFO     event=SESSION_CREATED  user=rahul  session=1699f3d0…
+2026-12-23 12:17:17  INFO     event=MESSAGE_SENT  user=rahul  session=1699f3d0…  chars=32
+2026-12-23 12:17:33  INFO     event=MESSAGE_SENT  user=rahul  session=1699f3d0…  chars=31
+2026-12-23 12:17:51  INFO     event=MESSAGE_SENT  user=rahul  session=1699f3d0…  chars=40
+2026-12-23 12:18:41  INFO     event=MESSAGE_SENT  user=rahul  session=1699f3d0…  chars=53
+2026-12-23 12:23:33  INFO     event=LOGOUT  user=rahul  ip=127.0.0.1
+2026-12-23 12:23:37  INFO     event=LOGIN_SUCCESS  user=manohar  ip=127.0.0.1  remember=no
+2026-12-23 12:23:55  INFO     event=LOGOUT  user=manohar  ip=127.0.0.1
+2026-12-23 12:24:01  INFO     event=LOGIN_SUCCESS  user=rahul  ip=127.0.0.1  remember=no
+2026-12-23 12:24:37  INFO     event=SESSION_CREATED  user=rahul  session=4e4a0f64…
+2026-12-23 12:24:37  INFO     event=MESSAGE_SENT  user=rahul  session=4e4a0f64…  chars=26
+2026-12-23 12:26:29  INFO     event=MESSAGE_SENT  user=rahul  session=4e4a0f64…  chars=35
+2026-12-23 12:31:01  INFO     event=SESSION_CREATED  user=rahul  session=d400541c…
+2026-12-23 12:31:11  INFO     event=MESSAGE_SENT  user=rahul  session=d400541c…  chars=25
+2026-12-23 12:35:32  INFO     event=SESSION_CREATED  user=rahul  session=9f5ee6c9…
+2026-12-23 12:35:39  INFO     event=MESSAGE_SENT  user=rahul  session=9f5ee6c9…  chars=16
+2026-12-23 12:36:11  INFO     event=MESSAGE_SENT  user=rahul  session=9f5ee6c9…  chars=33
+2026-12-23 12:36:32  INFO     event=MESSAGE_SENT  user=rahul  session=9f5ee6c9…  chars=14
+2026-12-23 12:36:42  INFO     event=MESSAGE_SENT  user=rahul  session=9f5ee6c9…  chars=25
+2026-12-23 12:39:15  INFO     event=MESSAGE_SENT  user=rahul  session=9f5ee6c9…  chars=12
+2026-12-23 12:39:28  INFO     event=SESSION_CREATED  user=rahul  session=7baccf23…
+2026-12-23 12:39:31  INFO     event=MESSAGE_SENT  user=rahul  session=7baccf23…  chars=6
+2026-12-23 12:39:46  INFO     event=LOGOUT  user=rahul  ip=127.0.0.1
+2026-12-23 12:39:49  INFO     event=LOGIN_SUCCESS  user=manohar  ip=127.0.0.1  remember=no
+2026-12-23 12:41:10  INFO     event=SESSION_CREATED  user=manohar  session=07433ede…
+2026-12-23 12:41:10  INFO     event=MESSAGE_SENT  user=manohar  session=07433ede…  chars=39
+2026-12-23 12:49:36  INFO     event=LOGOUT  user=manohar  ip=127.0.0.1
+2026-12-23 12:49:38  INFO     event=LOGIN_SUCCESS  user=manohar  ip=127.0.0.1  remember=no

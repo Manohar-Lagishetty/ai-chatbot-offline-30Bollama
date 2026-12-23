@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Analytics — My AI Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="logs-body">
+<div class="logs-page">
+
+  <!-- Header -->
+  <div class="logs-header">
+    <div class="logs-title-row">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <h1>User Analytics</h1>
+    </div>
+    <div class="logs-header-actions">
+      <a href="{{ url_for('admin_users') }}"  class="btn-logs-nav">👤 Users</a>
+      <a href="{{ url_for('admin_logs') }}"   class="btn-logs-nav">📋 Logs</a>
+      <a href="{{ url_for('home') }}"         class="btn-logs-nav">← Chat</a>
+    </div>
+  </div>
+
+  <!-- User cards -->
+  {% if not user_stats %}
+  <div class="log-empty">No users yet.</div>
+  {% else %}
+  <div class="an-grid">
+    {% for u in user_stats %}
+    <div class="an-card">
+
+      <!-- card header -->
+      <div class="an-card-head">
+        <span class="an-avatar">{{ u.username[0]|upper }}</span>
+        <div class="an-card-info">
+          <span class="an-username">
+            {{ u.username }}
+            {% if u.is_admin %}<span class="role-badge role-admin">Admin</span>{% endif %}
+          </span>
+          <span class="an-since">Member since {{ u.created_at }}</span>
+        </div>
+        <a href="{{ url_for('admin_user_detail', uid=u.id) }}" class="an-detail-btn">
+          View details →
+        </a>
+      </div>
+
+      <!-- stats row -->
+      <div class="an-stats">
+        <div class="an-stat">
+          <span class="an-stat-val">{{ u.sessions }}</span>
+          <span class="an-stat-lbl">Sessions</span>
+        </div>
+        <div class="an-stat">
+          <span class="an-stat-val">{{ u.total_msgs }}</span>
+          <span class="an-stat-lbl">Messages</span>
+        </div>
+        <div class="an-stat">
+          <span class="an-stat-val">{{ u.login_days|length }}</span>
+          <span class="an-stat-lbl">Active days</span>
+        </div>
+        <div class="an-stat">
+          <span class="an-stat-val an-last-seen">{{ u.last_seen or '—' }}</span>
+          <span class="an-stat-lbl">Last seen</span>
+        </div>
+      </div>
+
+      <!-- day-wise login activity heatmap -->
+      {% if u.login_days %}
+      <div class="an-heat-wrap">
+        <span class="an-heat-label">Login activity (by day)</span>
+        <div class="an-heat">
+          {% for day, count in u.login_days.items() %}
+          <div class="an-heat-cell heat-{{ [count, 4]|min }}"
+               title="{{ day }}: {{ count }} login{{ 's' if count != 1 else '' }}">
+          </div>
+          {% endfor %}
+        </div>
+        <div class="an-heat-legend">
+          <span>Less</span>
+          <div class="an-heat-cell heat-0"></div>
+          <div class="an-heat-cell heat-1"></div>
+          <div class="an-heat-cell heat-2"></div>
+          <div class="an-heat-cell heat-3"></div>
+          <div class="an-heat-cell heat-4"></div>
+          <span>More</span>
+        </div>
+      </div>
+      {% else %}
+      <p class="an-no-activity">No login activity recorded yet.</p>
+      {% endif %}
+
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+</body>
+</html>

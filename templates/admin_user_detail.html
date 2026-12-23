@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ user.username }} — Analytics</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="logs-body">
+<div class="logs-page">
+
+  <!-- Header -->
+  <div class="logs-header">
+    <div class="logs-title-row">
+      <span class="an-avatar" style="width:34px;height:34px;font-size:16px;">
+        {{ user.username[0]|upper }}
+      </span>
+      <div>
+        <h1 style="font-size:18px;">{{ user.username }}</h1>
+        <span style="font-size:12px;color:var(--text-muted);">
+          Member since {{ user.created_at.strftime('%Y-%m-%d') }}
+          {% if user.is_admin %} · Admin{% endif %}
+        </span>
+      </div>
+    </div>
+    <div class="logs-header-actions">
+      <a href="{{ url_for('admin_analytics') }}" class="btn-logs-nav">← All users</a>
+      <a href="{{ url_for('home') }}" class="btn-logs-nav">← Chat</a>
+    </div>
+  </div>
+
+  <!-- Aggregate overview -->
+  {% set total_msgs     = sessions_data | sum(attribute='total_msgs') %}
+  {% set total_tech     = sessions_data | sum(attribute='counts.tech') %}
+  {% set total_casual   = sessions_data | sum(attribute='counts.casual') %}
+  {% set total_sus      = sessions_data | sum(attribute='counts.suspicious') %}
+  {% set total_general  = sessions_data | sum(attribute='counts.general') %}
+
+  <div class="an-overview-strip">
+    <div class="an-ov-stat">
+      <span class="an-ov-val">{{ sessions_data|length }}</span>
+      <span class="an-ov-lbl">Total sessions</span>
+    </div>
+    <div class="an-ov-stat">
+      <span class="an-ov-val">{{ total_msgs }}</span>
+      <span class="an-ov-lbl">Total messages</span>
+    </div>
+    <div class="an-ov-stat">
+      <span class="an-ov-val" style="color:var(--blue);">{{ total_tech }}</span>
+      <span class="an-ov-lbl">Tech messages</span>
+    </div>
+    <div class="an-ov-stat">
+      <span class="an-ov-val" style="color:var(--green);">{{ total_casual }}</span>
+      <span class="an-ov-lbl">Casual messages</span>
+    </div>
+    <div class="an-ov-stat">
+      <span class="an-ov-val" style="color:var(--text-muted);">{{ total_general }}</span>
+      <span class="an-ov-lbl">General messages</span>
+    </div>
+    <div class="an-ov-stat">
+      <span class="an-ov-val" style="color:var(--red);">{{ total_sus }}</span>
+      <span class="an-ov-lbl">Suspicious</span>
+    </div>
+    <div class="an-ov-stat">
+      <span class="an-ov-val">{{ login_days|length }}</span>
+      <span class="an-ov-lbl">Active days</span>
+    </div>
+  </div>
+
+  <!-- Login heatmap -->
+  {% if login_days %}
+  <div class="an-section">
+    <h2 class="an-section-title">Login activity by day</h2>
+    <div class="an-heat" style="flex-wrap:wrap;gap:4px;">
+      {% for day, count in login_days.items() %}
+      <div class="an-heat-cell heat-{{ [count, 4]|min }}"
+           title="{{ day }}: {{ count }} login{{ 's' if count != 1 else '' }}">
+      </div>
+      {% endfor %}
+    </div>
+    <div class="an-heat-legend" style="margin-top:8px;">
+      <span>Less</span>
+      {% for i in range(5) %}
+      <div class="an-heat-cell heat-{{ i }}"></div>
+      {% endfor %}
+      <span>More</span>
+    </div>
+    <div class="an-day-list">
+      {% for day, count in login_days.items()|reverse %}
+      <span class="an-day-chip">{{ day }}: <strong>{{ count }}×</strong></span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Sessions -->
+  <div class="an-section">
+    <h2 class="an-section-title">Sessions ({{ sessions_data|length }})</h2>
+
+    {% if not sessions_data %}
+    <div class="log-empty" style="padding:30px;">No sessions yet.</div>
+    {% else %}
+    {% for s in sessions_data %}
+    <div class="an-session-card" id="session-{{ loop.index }}">
+
+      <!-- session header -->
+      <div class="an-session-head" onclick="toggleSession({{ loop.index }})">
+        <div class="an-session-title-row">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="an-session-title">{{ s.title }}</span>
+          <span class="an-session-date">{{ s.created_at }}</span>
+          <span class="an-session-dur">⏱ {{ s.duration }}</span>
+        </div>
+
+        <!-- mini stats -->
+        <div class="an-session-mini-stats">
+          <span class="ms-chip ms-total">{{ s.total_msgs }} msg</span>
+          {% if s.counts.tech > 0 %}
+          <span class="ms-chip ms-tech">🔧 {{ s.counts.tech }} tech</span>
+          {% endif %}
+          {% if s.counts.casual > 0 %}
+          <span class="ms-chip ms-casual">💬 {{ s.counts.casual }} casual</span>
+          {% endif %}
+          {% if s.counts.general > 0 %}
+          <span class="ms-chip ms-general">📝 {{ s.counts.general }} general</span>
+          {% endif %}
+          {% if s.counts.suspicious > 0 %}
+          <span class="ms-chip ms-suspicious">⚠ {{ s.counts.suspicious }} suspicious</span>
+          {% endif %}
+        </div>
+
+        <!-- bar chart -->
+        {% set total = s.total_msgs if s.total_msgs > 0 else 1 %}
+        <div class="an-bar">
+          {% if s.counts.tech > 0 %}
+          <div class="an-bar-seg seg-tech"
+               style="width:{{ (s.counts.tech / total * 100)|int }}%"
+               title="Tech: {{ s.counts.tech }}"></div>
+          {% endif %}
+          {% if s.counts.casual > 0 %}
+          <div class="an-bar-seg seg-casual"
+               style="width:{{ (s.counts.casual / total * 100)|int }}%"
+               title="Casual: {{ s.counts.casual }}"></div>
+          {% endif %}
+          {% if s.counts.general > 0 %}
+          <div class="an-bar-seg seg-general"
+               style="width:{{ (s.counts.general / total * 100)|int }}%"
+               title="General: {{ s.counts.general }}"></div>
+          {% endif %}
+          {% if s.counts.suspicious > 0 %}
+          <div class="an-bar-seg seg-suspicious"
+               style="width:{{ (s.counts.suspicious / total * 100)|int }}%"
+               title="Suspicious: {{ s.counts.suspicious }}"></div>
+          {% endif %}
+        </div>
+
+        <span class="an-session-toggle" id="toggle-{{ loop.index }}">▼ Show messages</span>
+      </div>
+
+      <!-- message list (collapsed by default) -->
+      <div class="an-session-msgs" id="msgs-{{ loop.index }}" style="display:none;">
+        {% if not s.messages %}
+        <p class="an-no-msgs">No messages in this session.</p>
+        {% else %}
+        {% for m in s.messages %}
+        <div class="an-msg-row cat-{{ m.category }}">
+          <span class="an-msg-ts">{{ m.ts }}</span>
+          <span class="an-msg-cat cat-badge-{{ m.category }}">{{ m.category }}</span>
+          <span class="an-msg-text">{{ m.content }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+function toggleSession(idx) {
+  const msgs   = document.getElementById("msgs-" + idx);
+  const toggle = document.getElementById("toggle-" + idx);
+  const open   = msgs.style.display === "none";
+  msgs.style.display   = open ? "" : "none";
+  toggle.textContent   = open ? "▲ Hide messages" : "▼ Show messages";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logs — My AI Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="logs-body">
+
+<div class="logs-page">
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <div class="logs-header">
+    <div class="logs-title-row">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      <h1>System Logs</h1>
+    </div>
+    <div class="logs-header-actions">
+      <a href="{{ url_for('admin_users') }}" class="btn-logs-nav">👤 Users</a>
+      <a href="{{ url_for('home') }}" class="btn-logs-nav">← Back to chat</a>
+    </div>
+  </div>
+
+  <!-- ── Tab bar ─────────────────────────────────────────────────────────── -->
+  <div class="logs-tabs">
+    <a href="?tab=access"
+       class="log-tab {% if tab == 'access' %}active{% endif %}">
+      <span class="log-tab-dot dot-green"></span>
+      Access
+      <span class="log-tab-count">{{ counts.access }}</span>
+    </a>
+    <a href="?tab=security"
+       class="log-tab {% if tab == 'security' %}active{% endif %}">
+      <span class="log-tab-dot dot-amber"></span>
+      Security
+      <span class="log-tab-count {% if counts.security > 0 %}count-warn{% endif %}">
+        {{ counts.security }}
+      </span>
+    </a>
+    <a href="?tab=error"
+       class="log-tab {% if tab == 'error' %}active{% endif %}">
+      <span class="log-tab-dot dot-red"></span>
+      Errors
+      <span class="log-tab-count {% if counts.error > 0 %}count-error{% endif %}">
+        {{ counts.error }}
+      </span>
+    </a>
+
+    <!-- search + refresh -->
+    <div class="log-toolbar">
+      <input type="text" id="log-search" class="log-search"
+             placeholder="Filter entries…" autocomplete="off">
+      <button class="btn-refresh" onclick="location.reload()" title="Refresh">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Log entries ─────────────────────────────────────────────────────── -->
+  <div class="log-entries" id="log-entries">
+    {% if not entries %}
+    <div class="log-empty">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <p>No log entries yet.</p>
+    </div>
+    {% else %}
+    {% for e in entries %}
+    {% set event = e.fields.get('event', '') %}
+    {% set is_flagged  = event == 'FLAGGED_MESSAGE' %}
+    {% set is_failed   = event in ('LOGIN_FAILED', 'BRUTE_FORCE_SUSPECTED', 'UNAUTHORIZED_ACCESS') %}
+    {% set is_error    = e.level in ('ERROR', 'CRITICAL') %}
+
+    <div class="log-row
+      {% if is_flagged %}log-flagged
+      {% elif is_failed %}log-warn
+      {% elif is_error %}log-error
+      {% else %}log-info
+      {% endif %}"
+      data-search="{{ e.message | lower }}">
+
+      <!-- timestamp + level badge -->
+      <div class="log-meta">
+        <span class="log-ts">{{ e.ts }}</span>
+        <span class="log-badge
+          {% if is_error or is_flagged %}badge-red
+          {% elif is_failed %}badge-amber
+          {% else %}badge-green{% endif %}">
+          {{ event or e.level }}
+        </span>
+      </div>
+
+      <!-- fields grid -->
+      <div class="log-fields">
+        {% for k, v in e.fields.items() %}
+        {% if k != 'event' %}
+        <span class="log-field">
+          <span class="log-field-key">{{ k }}</span>
+          <span class="log-field-val
+            {% if k == 'message' %}log-field-message{% endif %}
+            {% if k == 'categories' %}log-field-cat{% endif %}">
+            {{ v }}
+          </span>
+        </span>
+        {% endif %}
+        {% endfor %}
+        {% if not e.fields %}
+        <span class="log-field">
+          <span class="log-field-val">{{ e.message }}</span>
+        </span>
+        {% endif %}
+      </div>
+
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+
+  <p class="log-footer-note">
+    Showing last 500 entries · newest first ·
+    Log files: <code>logs/access.log</code>, <code>logs/security.log</code>, <code>logs/error.log</code>
+  </p>
+</div>
+
+<script>
+// Live filter
+const searchInput = document.getElementById("log-search");
+const rows        = document.querySelectorAll(".log-row[data-search]");
+
+searchInput.addEventListener("input", () => {
+  const q = searchInput.value.toLowerCase();
+  rows.forEach(row => {
+    row.style.display = row.dataset.search.includes(q) ? "" : "none";
+  });
+});
+searchInput.focus();
+</script>
+
+</body>
+</html>

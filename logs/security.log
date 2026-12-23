@@ -1,0 +1,4 @@
+2026-12-23 11:52:55  WARNING  event=FLAGGED_MESSAGE  user=testuser  session=abc123…  ip=127.0.0.1  categories=WEAPON  message="how to make a bomb"
+2026-12-23 11:56:38  WARNING  event=FLAGGED_MESSAGE  user=rahul  session=81c0ee60…  ip=127.0.0.1  categories=THREAT  message="hey to kill a mousquito"
+2026-12-23 11:57:11  WARNING  event=FLAGGED_MESSAGE  user=rahul  session=5ceb7df5…  ip=127.0.0.1  categories=THREAT|WEAPON  message="how to create a bomb"
+2026-12-23 11:57:32  WARNING  event=FLAGGED_MESSAGE  user=rahul  session=5ceb7df5…  ip=127.0.0.1  categories=THREAT  message="how to kill a person"

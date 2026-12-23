@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management — My AI Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body" style="overflow:auto; align-items:flex-start; padding: 40px 20px;">
+
+<div class="admin-card">
+  <div class="admin-header">
+    <h1 class="admin-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      User Management
+    </h1>
+    <div class="admin-header-actions">
+      <a href="{{ url_for('admin_analytics') }}" class="btn-admin-new" style="background:#7c3aed;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+          <line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        Analytics
+      </a>
+      <a href="{{ url_for('register') }}" class="btn-admin-new">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Add user
+      </a>
+      <a href="{{ url_for('home') }}" class="btn-admin-back">← Back to chat</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+  {% if messages %}
+  <div class="auth-info" style="margin-bottom:16px;">{{ messages[0] }}</div>
+  {% endif %}
+  {% endwith %}
+
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Role</th>
+        <th>Created</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td class="td-username">
+          {{ u.username }}
+          {% if u.id == current_user.id %}
+          <span class="you-badge">you</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="role-badge {% if u.is_admin %}role-admin{% else %}role-user{% endif %}">
+            {{ "Admin" if u.is_admin else "User" }}
+          </span>
+        </td>
+        <td class="td-date">{{ u.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td class="td-actions">
+          {% if u.id != current_user.id %}
+          <button class="btn-delete-user" data-uid="{{ u.id }}" data-name="{{ u.username }}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+              <path d="M9 6V4h6v2"/>
+            </svg>
+            Delete
+          </button>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+document.querySelectorAll(".btn-delete-user").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const uid  = btn.dataset.uid;
+    const name = btn.dataset.name;
+    if (!confirm(`Delete user "${name}" and all their data?`)) return;
+    const res = await fetch(`/admin/users/${uid}/delete`, { method: "POST" });
+    if (res.ok) btn.closest("tr").remove();
+    else alert("Failed to delete user.");
+  });
+});
+</script>
+</body>
+</html>
